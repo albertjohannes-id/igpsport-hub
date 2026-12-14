@@ -1,6 +1,6 @@
 import { InstallApp } from './InstallApp';
 import { MAX_TRANSFER_BATCH } from './transfer';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { AsyncButton, Spinner } from './components';
 import { EyeIcon, EyeOffIcon } from './icons';
@@ -51,7 +51,7 @@ function Modal({
 export function Modals() {
   const app = useApp();
   const hasResends = app.confirm.some(resendable);
-  const [fixZones, setFixZones] = useState(true);
+  const fixZones = useRef<HTMLInputElement>(null);
 
   return (
     <>
@@ -278,20 +278,16 @@ export function Modals() {
               Syncing again may create duplicates if the original rides are still in Garmin.
             </p>
           )}
-          {app.status?.mode === 'local' && (
-            <label className="check-row">
-              <input
-                type="checkbox"
-                disabled={app.busy}
-                checked={fixZones}
-                onChange={(event) => setFixZones(event.target.checked)}
-              />
-              <span>
-                Adjust heart rate zones
-                <small>Restores Zone 1 in Garmin’s Time in Zones chart.</small>
-              </span>
-            </label>
-          )}
+          <label className="check-row">
+            <input type="checkbox" ref={fixZones} disabled={app.busy} />
+            <span>
+              Adjust HR zones for Garmin
+              <small>
+                Restores Zone 1 but drops Zone 5 time from the chart. Leave unchecked to send the
+                original FIT file.
+              </small>
+            </span>
+          </label>
           <p className="sync-note" role="status">
             {app.busy && app.confirm.length > 1
               ? app.progress
@@ -306,7 +302,9 @@ export function Modals() {
               busyLabel="Syncing…"
               className="primary"
               disabled={app.busy}
-              onClick={() => app.runTransfer(app.confirm, fixZones, hasResends)}
+              onClick={() =>
+                app.runTransfer(app.confirm, fixZones.current?.checked ?? false, hasResends)
+              }
             >
               {hasResends ? 'Sync again' : 'Sync'}
             </AsyncButton>

@@ -3,7 +3,7 @@
   color: #182c2a;
   background: #f6f8f7;
   font-synthesis: none;
-  /* Palette unchanged from the reviewed direction: teal marks action and connection. */
+  --connected: #16a34a;
   --bg: #f6f8f7;
   --surface: #fff;
   --text: #182c2a;
@@ -26,6 +26,7 @@
   color-scheme: light;
 }
 :root[data-theme='dark'] {
+  --connected: #4ade80;
   background: #111c1b;
   --bg: #111c1b;
   --surface: #192725;
@@ -345,8 +346,9 @@ main {
   display: inline-block;
   flex-shrink: 0;
 }
-.dot.connected {
-  background: var(--accent);
+.dot.connected,
+.status.connected .dot {
+  background: var(--connected);
 }
 .dot.error {
   background: var(--error);
@@ -1182,6 +1184,10 @@ dd small {
   }
 }
 @media (max-width: 380px) {
+  .hub-icon {
+    width: 28px;
+    height: 28px;
+  }
   .github-link span {
     display: none;
   }

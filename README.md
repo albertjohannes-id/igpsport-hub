@@ -34,6 +34,10 @@ Open the Hub on the device where you want to use it. After connecting an account
 
 **Not now** hides the Home suggestion for 30 days. To install sooner, open **Home → See how it works**. Sync requires an internet connection. The local address above works only on the computer running the server. For a phone, use a hosted HTTPS version. [More about installation and offline use](docs/PWA.md).
 
+## Heart rate zones
+
+By default, sync sends the original FIT file unchanged. If Garmin shows missing Zone 1 time, select **Adjust HR zones for Garmin** before syncing. For supported files, the Hub shifts the zone times in the upload copy. This restores Zone 1 but drops Zone 5 time from the chart. The setting applies to all rides in that sync and resets when you close the dialog. The original iGPSPORT ride stays unchanged.
+
 ## Current scope
 
 - Local: provider sessions, login/MFA UI with optional browser-local recent accounts (five per provider, retained for 90 days after successful login), normalized lists/details, explicit transfer confirmation, duplicate matching and delayed-result verification.

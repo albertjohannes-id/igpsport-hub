@@ -35,7 +35,7 @@
 2. Fetch the selected iGPSPORT detail, validate the returned HTTPS FIT host, download within bounds and parse the FIT session.
 3. Read Garmin candidates. A matching existing ride avoids an upload.
 4. The browser persists a `received` record before sending the transfer request. Private matching data is returned as an encrypted receipt with the result.
-5. Upload one original FIT file. An upload receipt is not necessarily an activity ID.
+5. Upload the original FIT file by default. When the transfer request includes `fixZones: true`, both web adapters use `hr_zones.shift_hr_zones` on the upload copy. Unsupported layouts pass through unchanged. An upload receipt is not necessarily an activity ID.
 6. Use an explicit successful activity ID or verify a unique new Garmin activity against start time, duration and distance. Save `confirmed` or `unconfirmed`.
 7. Refresh the visible list. Unconfirmed records only allow read-only checking, never automatic resubmission.
 

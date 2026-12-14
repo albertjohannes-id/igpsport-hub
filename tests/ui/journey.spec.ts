@@ -170,10 +170,12 @@ test('Enter submits once with shared pending spinner and disabled submit', async
   await expect(submit).toBeDisabled();
   await expect(submit).toHaveAttribute('aria-busy', 'true');
   await expect(submit.locator('.spinner')).toBeVisible();
+  await expect.poll(() => submissions).toBe(1);
   await page.getByLabel('Password', { exact: true }).press('Enter');
   expect(submissions).toBe(1);
   release();
   await expect(page.getByRole('alert')).toContainText('Incorrect password');
+  expect(submissions).toBe(1);
   await expect(
     page.getByRole('dialog').getByRole('button', { name: 'Connect account' }),
   ).toBeEnabled();
@@ -706,5 +708,25 @@ for (const width of [320, 1280]) {
     await expect(busy).toHaveJSProperty('clientHeight', height);
     finish();
     await expect(dialog).toBeHidden();
+  });
+}
+
+for (const enabled of [false, true]) {
+  test(`HR zone adjustment is opt-in per sync, selected=${enabled}`, async ({ page }) => {
+    await fixture(page);
+    await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
+    await page.getByRole('checkbox').check();
+    const send = page.getByRole('button', { name: 'Send to Garmin', exact: true });
+    await send.click();
+    const option = page.getByRole('dialog').getByRole('checkbox', { name: /Adjust HR zones/ });
+    await expect(option).not.toBeChecked();
+    await option.check();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await send.click();
+    await expect(option).not.toBeChecked();
+    if (enabled) await option.check();
+    const request = page.waitForRequest('**/api/igpsport/transfer');
+    await page.getByRole('button', { name: 'Sync', exact: true }).click();
+    expect((await request).postDataJSON().fixZones).toBe(enabled ? true : undefined);
   });
 }

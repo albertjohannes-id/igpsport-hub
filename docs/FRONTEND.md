@@ -6,7 +6,7 @@ This guide is complemented by SECURITY.md and PWA.md, which define the current h
 
 Double-click `Start Web.command`, or run `npm start` from the project folder. Open http://127.0.0.1:5173 and leave the terminal running. Ctrl+C stops both services. Requires the existing `.venv`, upstream trial code and `npm install` dependencies.
 
-The browser talks to a loopback Python API through the local production preview server. It reuses the same `.local-auth` sessions as the combined terminal app. No iGPSPORT Hub account is required. Provider passwords are submitted for login and are not written to disk. Tokens and local transfer history have owner-only file permissions, but are not encrypted. Disconnect removes the local session, not the account or provider activities.
+The browser talks to a loopback Python API through the local production preview server. The web app keeps provider sessions in encrypted HttpOnly cookies and transfer history in browser storage. The terminal app uses separate sessions. See [browser storage](BROWSER-STORAGE.md) for details.
 
 ## Flow
 
@@ -14,11 +14,11 @@ Navigation uses hash routes (`#/home`, `#/igpsport`, `#/garmin`, `#/compare`); t
 
 1. Home checks each saved session by requesting activities. Green means the latest API check succeeded, not a guaranteed future expiry date.
 2. Open iGPSPORT or Garmin Connect. Search loaded activities, load older pages, refresh, and open details. Metrics use km, km/h and labeled moving/timer/elapsed durations. Unknown values remain missing.
-3. Select an iGPSPORT ride or up to ten rides. Connect Garmin if needed, then explicitly confirm the transfer.
-4. The API checks for an existing matching Garmin activity, transfers the original FIT file, and checks for a confirmed activity ID. An upload receipt alone is not treated as confirmation.
+3. Select up to five iGPSPORT rides and choose **Send to Garmin**. Review the rides and tap **Sync**. Leave **Adjust HR zones for Garmin** unchecked to upload the original FIT file. Selecting it restores Zone 1 on supported files but drops Zone 5 time from the chart. The choice resets for each sync.
+4. The API checks for an existing matching Garmin activity, uploads the selected FIT copy if needed, and checks for a confirmed activity ID. An upload receipt alone is not treated as confirmation.
 5. Confirmed transfers show a Garmin activity link and update the current list. Uncertain results offer a status check; they cannot be uploaded again through this app while unresolved.
 
-Garmin activity browsing and details are supported. Garmin → iGPSPORT transfer is not implemented because a working upload route has not been established. The UI states this in Garmin details.
+Garmin activity browsing and details are supported. Garmin → iGPSPORT transfer is not implemented because a working upload route has not been established.
 
 Refresh shows an updated timestamp even when the provider returns the same rides. An unchanged list is not an expiry signal. Authentication rejection clears the visible list/selection and offers reconnect; a timeout or other transient failure changes the indicator to Unable to check and offers Retry connection without deleting tokens. No arbitrary 15-minute expiry assumption is used.
 

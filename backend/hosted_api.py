@@ -15,6 +15,7 @@ import requests
 from garminconnect import Garmin
 from garminconnect.exceptions import GarminConnectAuthenticationError, GarminConnectConnectionError, GarminConnectTooManyRequestsError
 from activities import normalize_activity
+from hr_zones import shift_hr_zones
 from browser_storage import BrowserStore, Vault, COOKIE_LIMIT
 from security import RequestError, RateLimiter, validate_fit_url, validate_payload
 from verification import fetch_candidates, fit_summary, matches, verify
@@ -270,7 +271,7 @@ class HostedService:
                  'summary': summary | {'start': summary['start'].isoformat()}, 'before': []}
         return self.transfer_result(scope, entry)
 
-    def transfer(self, identifier, check=False, receipt=None):
+    def transfer(self, identifier, check=False, receipt=None, fix_zones=False):
         client = self.garmin()
         scope = self.store.scope()
         if not scope:
@@ -307,6 +308,8 @@ class HostedService:
             try:
                 with tempfile.TemporaryDirectory(prefix='apex-hosted-') as directory:
                     path = Path(directory) / 'ride.fit'
+                    if fix_zones:
+                        content, _ = shift_hr_zones(content)
                     path.write_bytes(content)
                     result = client.upload_activity(str(path))
                 _, ids = classify(normalize(result))
@@ -350,4 +353,4 @@ def dispatch(service, path, method, data, query):
         return {'disconnected': True}
     if action == 'tag':
         return service.tag(data['id'], data.get('receipt'))
-    return service.transfer(data['id'], action == 'check', data.get('receipt'))
+    return service.transfer(data['id'], action == 'check', data.get('receipt'), fix_zones=data.get('fixZones', False))

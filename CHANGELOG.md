@@ -2,6 +2,12 @@
 
 Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release.
 
+## 0.5.1 — 2026-12-14
+
+- The Hub’s white arrows now have an orange background on the app icon and in the top-right corner of the header.
+- Green dots show which accounts are connected in both light and dark modes.
+- Sync sends the original FIT file by default. Select Adjust HR zones for Garmin for each sync to restore Zone 1 on supported files. This removes Zone 5 time from the Garmin chart. The option works in both local and hosted versions.
+
 ## 0.5.0 — 2026-12-14
 
 - Install the Hub from Home after connecting an account. Choose Install app or Show steps for your device. Not now hides the suggestion for 30 days.

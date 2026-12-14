@@ -189,6 +189,30 @@ class HostedTests(unittest.TestCase):
         garmin.upload_activity.assert_called_once()
         self.assertIn('.fit', str(garmin.upload_activity.call_args))
 
+    def test_zone_adjustment_is_opt_in_for_hosted_uploads(self):
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled):
+                garmin = Mock()
+                uploaded = []
+                def upload(path):
+                    uploaded.append(Path(path).read_bytes())
+                    return {'detailedImportResult': {'successes': [{'internalId': 123}]}}
+                garmin.upload_activity.side_effect = upload
+                patches = self.transfer_patches(garmin, [])
+                for item in patches:
+                    item.start()
+                try:
+                    with patch('hosted_api.shift_hr_zones', return_value=(b'adjusted', True)) as adjust:
+                        payload = {'id': '321'}
+                        if enabled:
+                            payload['fixZones'] = True
+                        dispatch(self.service, '/api/igpsport/transfer', 'POST', payload, {})
+                        self.assertEqual(adjust.call_count, int(enabled))
+                        self.assertEqual(uploaded, [b'adjusted' if enabled else b'fixture-fit'])
+                finally:
+                    for item in patches:
+                        item.stop()
+
     def test_uncertain_upload_stays_unconfirmed(self):
         garmin = Mock()
         garmin.upload_activity.side_effect = requests.ConnectionError('connection lost')

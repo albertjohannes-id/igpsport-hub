@@ -6,7 +6,7 @@
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "includeFiles": "backend/{hosted_api,activities,browser_storage,security}.py",
+      "includeFiles": "backend/{hosted_api,activities,browser_storage,security,hr_zones,verification,upload_result}.py",
       "excludeFiles": "{experiments,docs,tests,upstream-trial,logs,.local-auth,.venv,node_modules}/**"
     }
   },
