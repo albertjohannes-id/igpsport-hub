@@ -2,16 +2,14 @@
 
 Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release.
 
-## Unreleased
+## 0.5.0 — 2026-12-14
 
-- Improved browser password autofill for both providers. Open Recent accounts to pick a remembered username.
-- Home now offers installation after you connect an account. Tap Install app when available or Show steps for iPhone, iPad, and Android instructions. Not now hides the suggestion for 30 days.
-- The sync dialog now lists each ride’s date and distance, flags previously synced rides, and shows batch progress with a shorter “Syncing…” button.
-- Simplified Home and Compare, removed duplicate upload alerts, and made each activity row open the full ride details. Speed, ascent, heart rate, and calories now appear in the details only.
-- Fixed clipped navigation labels on small screens and corrected the help guide to show the five-ride sync limit.
-- Fixed recent-account selection when pointer clicks blur the input, and kept the remember-account checkbox beside its label on narrow screens.
-- Removed login success banners and the remember-account helper paragraph. The header version now opens the changelog; removed the duplicate footer version and unofficial-integration label.
-- Added separate recent-account suggestions for iGPSPORT and Garmin, with filtering, individual removal, clear-all, and an optional 90-day remember-account setting. Only successful logins save identifiers; passwords and MFA codes are never included.
+- Install the Hub from Home after connecting an account. Choose Install app or Show steps for your device. Not now hides the suggestion for 30 days.
+- Use your password manager to fill either login. The Hub remembers your session without saving your password.
+- Pick or forget recent usernames separately for iGPSPORT and Garmin. You can turn off the 90-day username history when signing in.
+- Review ride dates, distances and duplicate warnings before syncing. The Sync button stays compact while batch progress appears above it.
+- Browse shorter activity lists and compare rides side by side on wider screens. Tap a ride to see speed, ascent, heart rate and calories.
+- Open What’s new from the version in the header. We also fixed clipped navigation labels, recent account selection and the five-ride limit in Help.
 
 ## 0.4.4 — 2026-11-18
 
