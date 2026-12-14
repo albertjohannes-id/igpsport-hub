@@ -1,3 +1,4 @@
+import type { useInstallApp } from './useInstallApp';
 import { createContext, useContext } from 'react';
 import type { FormEvent } from 'react';
 import type { Activity, Provider, Status, Transfer } from './api';
@@ -27,6 +28,7 @@ export interface AppState {
   checkStatusAgain: (sourceId: string, title: string) => void;
 
   checkConnections: () => void;
+  installation: ReturnType<typeof useInstallApp>;
   connectedCount: number;
   missing: Provider[];
   openLogin: (provider: Provider) => void;
@@ -66,17 +68,12 @@ export interface AppState {
   rememberUsername: boolean;
   setRememberUsername: (value: boolean) => void;
   username: string;
-  setUsername: (value: string) => void;
-  password: string;
-  setPassword: (value: string) => void;
   showPassword: boolean;
   setShowPassword: (value: boolean) => void;
-  code: string;
-  setCode: (value: string) => void;
   loginError: string;
   loginBusy: boolean;
   setLogin: (provider?: Provider) => void;
-  submitLogin: (event: FormEvent) => Promise<void>;
+  submitLogin: (event: FormEvent<HTMLFormElement>) => Promise<void>;
   closeLogin: () => void;
 
   detail?: Activity;

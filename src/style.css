@@ -979,24 +979,25 @@ form input {
   color: var(--text);
   font-size: 1rem;
 }
+.password-label {
+  margin-bottom: 0;
+}
 .password-field {
-  position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
 }
 .password-field input {
   width: 100%;
   min-width: 0;
-  padding-right: 42px;
+  margin-top: 0;
 }
 .password-toggle {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  right: 6px;
+  flex: 0 0 44px;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  height: 44px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -1222,6 +1223,13 @@ dd small {
 .recent-account-field {
   position: relative;
 }
+.recent-toggle {
+  position: absolute;
+  right: 0;
+  top: -10px;
+  min-height: 36px;
+  font-size: 0.74rem;
+}
 .recent-account-list {
   position: absolute;
   inset: 100% 0 auto;
@@ -1245,4 +1253,54 @@ dd small {
 }
 .recent-account-list button {
   min-height: 44px;
+}
+
+.install-guide {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.install-guide summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  padding-block: 12px;
+}
+.install-guide p {
+  margin: 4px 0 8px;
+}
+.install-banner {
+  background: var(--tint);
+  padding: 14px 16px 4px;
+  border-radius: var(--r-control);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.install-banner > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.install-banner .text-button {
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 0;
+}
+.install-banner .text-button:last-child {
+  color: var(--muted);
+}
+.install-guide ol {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.install-guide li + li {
+  margin-top: 6px;
+}
+.install-banner .install-guide[open] {
+  width: 100%;
+}
+.install-banner > div:has(details[open]) {
+  flex-direction: column;
+  gap: 0;
 }

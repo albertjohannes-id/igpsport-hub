@@ -18,9 +18,21 @@ The pinned iGPSPORT source has no license file and reuse permission remains unre
 
 Double-click **Start Web.command**, or run `npm start`, then open http://127.0.0.1:5173. This builds the production frontend, starts the loopback Python API, and serves the installable PWA. Keep the terminal running; Ctrl+C stops both processes. Provider connections are remembered in this browser using encrypted HttpOnly cookies. Reconnect once after upgrading from shared local-file sessions.
 
+The Hub processes your password to sign in and does not save it. Use your browser’s password manager for autofill. Both logins use the Hub’s domain, so check the provider and username before submitting. **Remember username** saves only the account identifier in this browser for up to 90 days. Open **Recent accounts** to choose or forget an identifier.
+
 For frontend development with hot reload, use `npm run dev:all`. Service workers are registered only in production builds.
 
 A fresh checkout needs Node/npm, Python 3.12+, `npm ci`, a `.venv` with `pip install -r requirements-trial.lock.txt`, and the isolated upstream integration dependency described in [setup](docs/DEVELOPMENT.md).
+
+## Install the Hub
+
+Open the Hub on the device where you want to use it. After connecting an account, look on Home for **Install app** or **Show steps**. Installation is optional.
+
+- **Android** — Tap **Install app** and confirm. If the button is missing, open Chrome’s **⋮** menu and choose **Add to Home screen**, then **Install** or **Create shortcut**.
+- **iPhone or iPad** — In Safari, tap **Share → Add to Home Screen**. Enable **Open as Web App** if shown, then tap **Add**.
+- **Desktop** — In Chrome or Edge, use **Install app** when offered, or check the address bar for the install icon.
+
+**Not now** hides the Home suggestion for 30 days. To install sooner, open **Home → See how it works**. Sync requires an internet connection. The local address above works only on the computer running the server. For a phone, use a hosted HTTPS version. [More about installation and offline use](docs/PWA.md).
 
 ## Current scope
 

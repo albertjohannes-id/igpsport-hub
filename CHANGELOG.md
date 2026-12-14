@@ -4,6 +4,8 @@ Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release
 
 ## Unreleased
 
+- Improved browser password autofill for both providers. Open Recent accounts to pick a remembered username.
+- Home now offers installation after you connect an account. Tap Install app when available or Show steps for iPhone, iPad, and Android instructions. Not now hides the suggestion for 30 days.
 - The sync dialog now lists each ride’s date and distance, flags previously synced rides, and shows batch progress with a shorter “Syncing…” button.
 - Simplified Home and Compare, removed duplicate upload alerts, and made each activity row open the full ride details. Speed, ascent, heart rate, and calories now appear in the details only.
 - Fixed clipped navigation labels on small screens and corrected the help guide to show the five-ride sync limit.

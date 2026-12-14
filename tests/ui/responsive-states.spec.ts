@@ -140,3 +140,67 @@ for (const width of [320, 390]) {
     }
   });
 }
+
+test('iPhone Home guide waits for a connection and snoozes for 30 days without hiding Help', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' }),
+  );
+  await mock(page, { igp: 'disconnected', garmin: 'disconnected' });
+  const banner = page.getByRole('complementary', { name: 'Install iGPSPORT Hub' });
+  await expect(banner).toHaveCount(0);
+  await mock(page, { igp: 'connected', garmin: 'disconnected' });
+  await banner.getByText('Show steps').click();
+  await expect(banner.getByText('Share')).toBeVisible();
+  await expect(banner.getByText('Open as Web App')).toBeVisible();
+  await banner.getByText('Not now').click();
+  await page.reload();
+  await expect(page.locator('.connection-card.connected')).toHaveCount(1);
+  await expect(banner).toHaveCount(0);
+  await page.getByRole('button', { name: 'See how it works' }).click();
+  await page.getByText('Add to Home Screen', { exact: true }).first().click();
+  await expect(page.getByText('Safari', { exact: true })).toBeVisible();
+  await page.clock.setFixedTime(new Date(Date.now() + 31 * 86400000));
+  await page.reload();
+  await expect(banner).toBeVisible();
+});
+
+test('Android offers manual steps until a native install prompt is available', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'userAgent', { value: 'Android' }),
+  );
+  await mock(page, { igp: 'connected', garmin: 'connected' });
+  const banner = page.locator('.install-banner');
+  await banner.getByText('Show steps').click();
+  await expect(banner.getByText('Chrome')).toBeVisible();
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    Object.assign(event, {
+      prompt: async () => {
+        document.body.dataset.calls = '1';
+        return { outcome: 'dismissed' };
+      },
+    });
+    window.dispatchEvent(event);
+  });
+  await expect(page.locator('body')).not.toHaveAttribute('data-calls', '1');
+  await banner.getByRole('button', { name: 'Install app' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-calls', '1');
+  await expect(banner).toHaveCount(0);
+});
+
+test('standalone windows hide installation suggestions', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperties(navigator, {
+      standalone: { value: true },
+      userAgent: { value: 'iPhone' },
+    }),
+  );
+  await mock(page, { igp: 'connected', garmin: 'connected' });
+  await expect(page.locator('.install-banner')).toHaveCount(0);
+  await page.getByRole('button', { name: 'See how it works' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.locator('.install-guide')).toHaveCount(0);
+});

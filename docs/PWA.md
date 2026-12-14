@@ -4,7 +4,15 @@
 
 Native web manifest, 192/512px PNG icons, 180px Apple touch icon, standalone display and theme colors, and a small hand-written service worker. No Workbox, PWA plugin, push SDK or runtime dependency. Registration happens only in compiled production builds.
 
-Run `npm start` or **Start Web.command**. In supporting browsers, use the browser's Install/Add to Home Screen action. Safari on iOS uses Share → Add to Home Screen. Install UI and criteria vary by browser; the app does not force an install prompt or claim installation has occurred. Localhost is a development secure-context exception. Public hosting requires HTTPS. An installed local app still needs the local server running for real activity access.
+## Installation
+
+For [device-specific steps](../README.md#install-the-hub), open **See how it works** on Home. Installation is optional. A local build requires the server to stay running. Public installations require HTTPS.
+
+- Home offers installation once at least one provider is connected. On Android and iOS, **Show steps** reveals instructions for the device. On desktop the banner appears only when the browser offers a native prompt.
+- The Hub waits for a click on **Install app** or **Install iGPSPORT Hub** before calling the browser’s install prompt. If that fails, Help provides manual steps. A shortcut may open a browser tab instead of a standalone window.
+- **Not now** and dismissing a native prompt hide the Home banner for 30 days. Help stays available. If browser storage is blocked, dismissal lasts for the current tab.
+- Standalone windows hide both install controls. A browser that reports successful installation also hides the controls in the current tab. A separate browser tab may not know that the app is installed, particularly on iOS.
+- Automated tests simulate mobile browser identities and install events. To verify on a physical device, install from a hosted HTTPS build, launch from the new icon, and confirm the suggestion is absent in standalone mode.
 
 ## Offline policy
 

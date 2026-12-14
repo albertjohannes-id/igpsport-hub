@@ -589,7 +589,7 @@ test('recent accounts filter, expire, stay separate and can be forgotten', async
   });
   await fixture(page, false);
   await page.getByRole('button', { name: 'Connect account', exact: true }).click();
-  await page.getByLabel('Email or username').click();
+  await page.getByRole('button', { name: 'Recent accounts' }).click();
   await expect(
     page.getByRole('button', { name: 'recent@example.invalid', exact: true }),
   ).toBeVisible();
@@ -605,7 +605,7 @@ test('recent accounts filter, expire, stay separate and can be forgotten', async
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Email or username')).toHaveValue('recent@example.invalid');
-  await page.getByLabel('Email or username').click();
+  await page.getByRole('button', { name: 'Recent accounts' }).click();
   await page.getByRole('button', { name: 'Forget recent@example.invalid' }).click();
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('apex-recent-accounts')!),
@@ -636,9 +636,9 @@ test('recent account is saved only after success and opt-out forgets it', async 
     route.fulfill({ json: { connected: true } }),
   );
   await page.getByRole('button', { name: 'Connect account', exact: true }).click();
-  await page.getByLabel('Email or username').click();
+  await page.getByRole('button', { name: 'Recent accounts' }).click();
   await page.getByRole('button', { name: 'test@example.invalid', exact: true }).click();
-  await page.getByLabel('Remember account on this device').uncheck();
+  await page.getByLabel('Remember username on this device').uncheck();
   await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByLabel('Password', { exact: true }).press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0);

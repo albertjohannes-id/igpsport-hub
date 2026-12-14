@@ -1,6 +1,7 @@
+import { InstallApp } from './InstallApp';
 import { MAX_TRANSFER_BATCH } from './transfer';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { AsyncButton, Spinner } from './components';
 import { EyeIcon, EyeOffIcon } from './icons';
 import { useApp } from './app-context';
@@ -56,16 +57,26 @@ export function Modals() {
     <>
       {app.login && (
         <Modal
-          title={app.loginMfa ? 'Verify your Garmin account' : `Connect ${names[app.login]}`}
+          title={
+            app.loginMfa
+              ? 'Verify your Garmin account'
+              : `Connect ${app.login === 'garmin' ? 'Garmin' : 'iGPSPORT'}`
+          }
           onClose={app.closeLogin}
           busy={app.loginBusy}
         >
           <p className="dialog-intro">
             {app.loginMfa
               ? 'Enter the verification code Garmin sent you.'
-              : 'Use your existing account. Your session is remembered in this browser; your password is not saved.'}
+              : 'The Hub’s server uses your password to sign in. We remember your session without saving your password.'}
           </p>
-          <form onSubmit={(e) => void app.submitLogin(e)}>
+          <form
+            key={app.loginMfa ? 'mfa' : app.login}
+            id={app.loginMfa ? 'garmin-mfa' : `${app.login}-login`}
+            method="post"
+            autoComplete="on"
+            onSubmit={(e) => void app.submitLogin(e)}
+          >
             {app.loginError && (
               <div className="alert" role="alert">
                 {app.loginError}
@@ -78,53 +89,50 @@ export function Modals() {
                   autoFocus
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  value={app.code}
-                  onChange={(e) => app.setCode(e.target.value)}
+                  id="garmin-code"
+                  name="code"
                   required
                 />
               </label>
             ) : (
               <>
-                <AccountField
-                  key={app.login}
-                  provider={app.login}
-                  value={app.username}
-                  onChange={app.setUsername}
-                />
+                <AccountField key={app.login} provider={app.login} initialValue={app.username} />
+                <label className="password-label" htmlFor={`${app.login}-password`}>
+                  Password
+                </label>
+                <div className="password-field">
+                  <input
+                    aria-label="Password"
+                    type={app.showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    id={`${app.login}-password`}
+                    name="password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => app.setShowPassword(!app.showPassword)}
+                    aria-label={app.showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {app.showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                  </button>
+                </div>
                 <label className="check-row">
                   <input
                     type="checkbox"
                     checked={app.rememberUsername}
                     onChange={(event) => app.setRememberUsername(event.target.checked)}
                   />
-                  <span>Remember account on this device</span>
-                </label>
-                <label>
-                  Password
-                  <span className="password-field">
-                    <input
-                      aria-label="Password"
-                      type={app.showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      value={app.password}
-                      onChange={(e) => app.setPassword(e.target.value)}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="password-toggle"
-                      onClick={() => app.setShowPassword(!app.showPassword)}
-                      aria-label={app.showPassword ? 'Hide password' : 'Show password'}
-                    >
-                      {app.showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                    </button>
-                  </span>
+                  <span>Remember username on this device</span>
                 </label>
               </>
             )}
-            <p className="form-note">
-              Unofficial connection. Your password is sent only to {names[app.login]}, never stored.
-            </p>
+            {!app.loginMfa && (
+              <p className="form-note">
+                Unofficial connection. Check that autofill selected your {names[app.login]} login.
+              </p>
+            )}
             <AsyncButton
               type="submit"
               busy={app.loginBusy}
@@ -134,9 +142,6 @@ export function Modals() {
             >
               {app.loginBusy ? 'Connecting…' : app.loginMfa ? 'Verify account' : 'Connect account'}
             </AsyncButton>
-            {app.loginBusy && (
-              <p role="status">This may take several seconds. Please keep this window open.</p>
-            )}
           </form>
         </Modal>
       )}
@@ -320,6 +325,7 @@ export function Modals() {
             The Hub checks for duplicates and verifies each upload. Your original rides stay in
             iGPSPORT.
           </p>
+          <InstallApp />
           <div className="dialog-actions">
             <button className="primary" onClick={app.closeHelp}>
               Got it

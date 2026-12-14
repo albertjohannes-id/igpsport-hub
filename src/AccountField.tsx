@@ -4,21 +4,16 @@ import { forgetAccount, recentAccounts } from './recent-accounts';
 
 export function AccountField({
   provider,
-  value,
-  onChange,
+  initialValue,
 }: {
   provider: Provider;
-  value: string;
-  onChange: (value: string) => void;
+  initialValue: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [accounts, setAccounts] = useState(() => recentAccounts(provider));
   const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(initialValue);
   const matches = accounts.filter((account) => account.toLowerCase().includes(value.toLowerCase()));
-  function refresh() {
-    setAccounts(recentAccounts(provider));
-    setOpen(true);
-  }
   return (
     <div
       className="recent-account-field"
@@ -33,22 +28,33 @@ export function AccountField({
         }
       }}
     >
+      {accounts.length > 0 && (
+        <button
+          type="button"
+          className="text-button recent-toggle"
+          aria-expanded={open}
+          aria-controls={open ? 'recent-accounts' : undefined}
+          onClick={() => {
+            setValue('');
+            setOpen(!open);
+          }}
+        >
+          Recent accounts
+        </button>
+      )}
       <label>
         Email or username
         <input
           ref={input}
           autoFocus
           autoComplete="username"
-          value={value}
+          name="username"
+          id={`${provider}-username`}
+          autoCapitalize="none"
+          spellCheck={false}
+          defaultValue={initialValue}
           required
-          aria-expanded={open && accounts.length > 0}
-          aria-controls="recent-accounts"
-          onFocus={refresh}
-          onClick={refresh}
-          onChange={(event) => {
-            onChange(event.target.value);
-            refresh();
-          }}
+          onChange={(event) => setValue(event.target.value)}
         />
       </label>
       {open && accounts.length > 0 && (
@@ -64,14 +70,19 @@ export function AccountField({
             }
           }}
         >
-          <span className="form-note">Recent accounts</span>
           {matches.map((account) => (
             <div className="recent-account-row" key={account}>
               <button
                 type="button"
                 className="recent-account-choice"
                 onClick={() => {
-                  onChange(account);
+                  const field = input.current;
+                  if (!field) return;
+                  const password = field.form?.elements.namedItem('password');
+                  if (field.value !== account && password instanceof HTMLInputElement)
+                    password.value = '';
+                  field.value = account;
+                  setValue(account);
                   input.current?.focus();
                   setOpen(false);
                 }}

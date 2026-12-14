@@ -1,3 +1,4 @@
+import { InstallApp } from '../InstallApp';
 import { AsyncButton, ProviderLogo } from '../components';
 import { useApp } from '../app-context';
 import { names, syncLabel } from '../format';
@@ -103,6 +104,8 @@ export function Home() {
           See how it works
         </button>
       </p>
+
+      <InstallApp home />
 
       <section className="history-section">
         <div className="section-head">

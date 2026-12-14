@@ -1,3 +1,4 @@
+import { useInstallApp } from './useInstallApp';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AppContext, type AppState, type Tab } from './app-context';
@@ -39,9 +40,7 @@ export default function App() {
   const [login, setLogin] = useState<Provider>();
   const [username, setUsername] = useState('');
   const [rememberUsername, setRememberUsername] = useState(true);
-  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [code, setCode] = useState('');
   const [mfa, setMfa] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
@@ -254,41 +253,47 @@ export default function App() {
     setLogin(provider);
     setUsername('');
     setRememberUsername(true);
-    setPassword('');
     setShowPassword(false);
-    setCode('');
     setMfa(false);
     setLoginError('');
   }
 
-  async function submitLogin(e: FormEvent) {
+  async function submitLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!login || loginBusy) return;
+    // Password managers can fill the DOM without dispatching React change events.
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    const account = mfa ? username : String(fields.get('username') ?? '');
+    if (!mfa) setUsername(account);
     setLoginBusy(true);
     setLoginError('');
     try {
       const response = await api<{ needsMfa?: boolean }>(
         `/${login}/login`,
-        mfa ? { code } : { username, password },
+        mfa
+          ? { code: fields.get('code') }
+          : { username: account, password: fields.get('password') },
       );
-      setPassword('');
       if (response.needsMfa) {
+        setShowPassword(false);
         setMfa(true);
         return;
       }
       const provider = login;
-      if (rememberUsername) rememberAccount(provider, username);
-      else forgetAccount(provider, username);
+      if (rememberUsername) rememberAccount(provider, account);
+      else forgetAccount(provider, account);
       setLogin(undefined);
       await refreshStatus();
 
       if (tab === provider) await loadActivities(provider);
     } catch (e) {
+      const secret = form.elements.namedItem(mfa ? 'code' : 'password');
+      if (secret instanceof HTMLInputElement) secret.value = '';
+      setShowPassword(false);
       setLoginError(errorMessage(e));
-      setPassword('');
       if (e instanceof ApiError && e.code === 'MFA_EXPIRED') {
         setMfa(false);
-        setCode('');
       }
     } finally {
       setLoginBusy(false);
@@ -400,7 +405,9 @@ export default function App() {
     : 0;
   const missing = status ? providers.filter((p) => status.sessions[p].state !== 'connected') : [];
 
+  const installation = useInstallApp();
   const state: AppState = {
+    installation,
     version: __APP_VERSION__,
     tab,
     navigate,
@@ -483,21 +490,14 @@ export default function App() {
     rememberUsername,
     setRememberUsername,
     username,
-    setUsername,
-    password,
-    setPassword,
     showPassword,
     setShowPassword,
-    code,
-    setCode,
     loginError,
     loginBusy,
     setLogin,
     submitLogin,
     closeLogin: () => {
       setLogin(undefined);
-      setPassword('');
-      setCode('');
     },
     detail,
     detailBusy,

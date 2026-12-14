@@ -52,3 +52,25 @@ test('cloud API fails closed with no-store and method restrictions', async ({ re
   expect(login.status()).toBe(405);
   expect(login.headers()['x-content-type-options']).toBe('nosniff');
 });
+
+test('installation in Help requires a user gesture and disappears after installation', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'See how it works' }).click();
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    Object.assign(event, {
+      prompt: async () => {
+        document.body.dataset.prompted = 'yes';
+      },
+    });
+    window.dispatchEvent(event);
+  });
+  await expect(page.locator('body')).not.toHaveAttribute('data-prompted', 'yes');
+  await page.getByRole('button', { name: 'Install iGPSPORT Hub' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-prompted', 'yes');
+  await expect(page.getByText('Add to Home Screen', { exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await expect(page.getByText('Add to Home Screen', { exact: true })).toHaveCount(0);
+});
