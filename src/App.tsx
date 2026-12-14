@@ -523,6 +523,7 @@ export default function App() {
               onClick={() => navigate('home')}
               aria-label="iGPSPORT Hub home"
             >
+              <img className="hub-icon" src="/icons/icon.svg" width="32" height="32" alt="" />
               <span>
                 iGPSPORT <strong>Hub</strong>
               </span>
@@ -552,7 +553,6 @@ export default function App() {
               >
                 {theme === 'light' ? <MoonIcon /> : <SunIcon />}
               </button>
-              <img className="hub-icon" src="/icons/icon.svg" width="32" height="32" alt="" />
             </div>
           </div>
         </header>

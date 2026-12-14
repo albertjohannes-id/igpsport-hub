@@ -2,6 +2,10 @@
 
 Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release.
 
+## 0.5.2 — 2026-12-14
+
+- Moved the orange Hub icon to the top left beside the app name. Tap either to return Home.
+
 ## 0.5.1 — 2026-12-14
 
 - The Hub’s white arrows now have an orange background on the app icon and in the top-right corner of the header.
