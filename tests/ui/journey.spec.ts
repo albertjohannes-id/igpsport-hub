@@ -85,7 +85,10 @@ test('saved session, search, detail and explicit single upload confirmation', as
   expect(state.uploads()).toBe(0);
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Your ride is in Garmin.')).toBeVisible();
   expect(state.uploads()).toBe(1);
   await expect(page.getByRole('checkbox')).toBeEnabled();
@@ -96,13 +99,19 @@ test('already synced ride can be re-sent after an explicit warning', async ({ pa
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Your ride is in Garmin.')).toBeVisible();
   expect(state.uploads()).toBe(1);
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await expect(page.getByRole('dialog').getByText(/already recorded as synced/)).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await expect(page.getByRole('dialog').getByText(/may create duplicates/)).toBeVisible();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Your ride is in Garmin.')).toBeVisible();
   expect(state.uploads()).toBe(2);
 });
@@ -175,7 +184,10 @@ test('uncertain upload offers verification without another upload', async ({ pag
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Upload needs a status check.')).toBeVisible();
   await page.locator('.row-action').click();
   await page.getByRole('button', { name: 'Check Garmin status', exact: true }).click();
@@ -188,7 +200,10 @@ test('unconfirmed result can be verified inline from the result banner', async (
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Upload needs a status check.')).toBeVisible();
   expect(state.uploads()).toBe(1);
   await page.locator('.result').getByRole('button', { name: 'Check status', exact: true }).click();
@@ -242,7 +257,7 @@ test('compare tab suggests rides that never went through the Hub', async ({ page
   await page.goto('/');
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Compare your rides' })).toBeVisible();
-  await expect(page.getByText(/2 iGPSPORT rides · 1 Garmin rides compared/)).toBeVisible();
+  await expect(page.getByText(/2 iGPSPORT · 1 Garmin/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Not yet seen in Garmin' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Likely already in Garmin' })).toBeVisible();
   await expect(page.locator('.compare-pair')).toContainText('Morning spin');
@@ -250,7 +265,10 @@ test('compare tab suggests rides that never went through the Hub', async ({ page
   const card = page.locator('.compare-card', { hasText: 'Evening spin' });
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Your ride is in Garmin.')).toBeVisible();
   expect(uploads).toBe(1);
 });
@@ -296,14 +314,14 @@ test('compare pair can be tagged as already synced after verification', async ({
   const pair = page.locator('.compare-pair');
   await expect(pair).toContainText('Morning spin');
   await expect(page.getByRole('heading', { name: 'Likely already in Garmin' })).toBeVisible();
-  await pair.getByRole('button', { name: /Yes, same ride/ }).click();
+  await pair.getByRole('button', { name: /Verify match/ }).click();
   await expect(page.getByRole('heading', { name: 'No close matches' })).toBeVisible();
   expect(tagPayload).toMatchObject({ id: '201' });
 });
 
 test('navigation, refresh, clear selection, Garmin details and disconnect', async ({ page }) => {
   await fixture(page);
-  await page.getByRole('button', { name: 'Browse iGPSPORT activities →' }).click();
+  await page.getByRole('button', { name: 'View activities' }).first().click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.getByRole('checkbox')).not.toBeChecked();
@@ -315,8 +333,8 @@ test('navigation, refresh, clear selection, Garmin details and disconnect', asyn
   await page.route('**/api/garmin/detail/*', (route) =>
     route.fulfill({ json: { ...ride, provider: 'garmin' } }),
   );
-  await page.getByRole('button', { name: 'Garmin Connect connected', exact: true }).click();
-  await page.getByRole('button', { name: 'View details', exact: true }).click();
+  await page.getByRole('button', { name: 'Garmin connected', exact: true }).click();
+  await page.getByRole('button', { name: /Test ride Oct/ }).click();
   await expect(page.getByRole('link', { name: 'View in Garmin ↗' })).toHaveAttribute(
     'href',
     'https://connect.garmin.com/modern/activity/123',
@@ -410,7 +428,10 @@ test('browser history persists after reload and is isolated by connected account
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText('Your ride is in Garmin.')).toBeVisible();
   await page.reload();
   // Hash routing keeps the tab across reloads; history lives on Home.
@@ -441,7 +462,10 @@ test('blocked local storage stops transfer before an upload request', async ({ p
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText(/Browser storage is unavailable or full/)).toBeVisible();
   expect(state.uploads()).toBe(0);
 });
@@ -454,7 +478,10 @@ test('lost transfer response leaves a local pending record that can be checked a
   await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm transfer' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/ })
+    .click();
   await expect(page.getByText(/If the request was interrupted/)).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Home', exact: true }).click();
@@ -531,9 +558,14 @@ test('bulk selection caps at five and transfers sequentially', async ({ page }) 
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(5);
   await expect(page.getByRole('checkbox', { checked: false }).first()).toBeDisabled();
   await page.getByRole('button', { name: /Send.*Garmin/ }).click();
-  await page.getByRole('button', { name: 'Confirm transfer', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Sync( again)?$/, exact: true })
+    .click();
   await expect.poll(() => ids.length).toBe(5);
-  await expect(page.getByRole('button', { name: 'Confirm transfer', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: /^Sync( again)?$/, exact: true }),
+  ).toHaveCount(0);
   expect(peak).toBe(1);
   expect(new Set(ids).size).toBe(5);
   await expect(page.getByRole('link', { name: /View iGPSPORT Hub on GitHub/ })).toHaveAttribute(
@@ -648,3 +680,31 @@ test('Garmin recent accounts wait for MFA success', async ({ page }) => {
     await page.evaluate(() => JSON.parse(localStorage.getItem('apex-recent-accounts')!).garmin),
   ).toEqual([{ username: 'garmin@example.invalid', lastUsed: expect.any(Number) }]);
 });
+
+for (const width of [320, 1280]) {
+  test(`sync actions stay aligned during upload at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await fixture(page);
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    await page.route('**/api/igpsport/transfer', async (route) => {
+      await pending;
+      await route.fallback();
+    });
+    await page.getByRole('button', { name: 'iGPSPORT connected', exact: true }).click();
+    await page.getByRole('checkbox').check();
+    await page.getByRole('button', { name: 'Send to Garmin', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    const sync = dialog.getByRole('button', { name: 'Sync', exact: true });
+    const height = await sync.evaluate((el) => el.clientHeight);
+    await sync.click();
+    const busy = dialog.getByRole('button', { name: 'Syncing…' });
+    await expect(busy).toBeDisabled();
+    await expect(dialog.getByRole('checkbox')).toBeDisabled();
+    await expect(busy).toHaveJSProperty('clientHeight', height);
+    finish();
+    await expect(dialog).toBeHidden();
+  });
+}

@@ -5,15 +5,9 @@ import { dateLabel, duration, errorMessage, metric, names } from '../format';
 import { distanceGap, dayGap, minuteGap } from '../compare';
 import { useState } from 'react';
 
-const providers = ['igpsport', 'garmin'] as const;
-
 export function ComparePage() {
   const app = useApp();
-  const status = app.status;
-  const connected = status
-    ? providers.filter((p) => status.sessions[p].state === 'connected').length
-    : 0;
-  const missing = status ? providers.filter((p) => status.sessions[p].state !== 'connected') : [];
+  const { status, connectedCount: connected, missing } = app;
   const [tagging, setTagging] = useState<string>();
   const [tagError, setTagError] = useState<{ id: string; message: string }>();
 
@@ -33,9 +27,30 @@ export function ComparePage() {
     <>
       <div className="page-head">
         <div>
-          <h1>Compare your rides.</h1>
-          <p className="subtitle">See which iGPSPORT rides are not yet in Garmin.</p>
+          <h1>Compare your rides</h1>
+          {connected === 2 && app.compare && (
+            <p className="subtitle">
+              {app.compare.igpTotal} iGPSPORT · {app.compare.garminTotal} Garmin ·{' '}
+              {new Date(app.compare.fetchedAt).toLocaleTimeString(undefined, {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </p>
+          )}
         </div>
+        {connected === 2 && app.compare && (
+          <AsyncButton
+            className="icon-button refresh-icon"
+            aria-label="Compare again"
+            title="Compare again"
+            busyLabel=""
+            busy={app.compareLoading}
+            disabled={app.busy}
+            onClick={app.loadCompare}
+          >
+            ↻
+          </AsyncButton>
+        )}
       </div>
 
       {!status || connected < 2 ? (
@@ -48,11 +63,6 @@ export function ComparePage() {
               ? 'Connect both accounts to start comparing.'
               : `Connect ${names[missing[0]]} to start comparing.`}
           </h2>
-          <p>
-            {connected === 0
-              ? 'The comparison lines up rides from both lists by date, distance and time.'
-              : `${names[providers.find((p) => status!.sessions[p].state === 'connected')!]} is connected. The comparison reads rides from both lists.`}
-          </p>
           {app.status && missing.length > 0 && (
             <div className="connect-actions">
               {missing.map((provider) => (
@@ -81,38 +91,16 @@ export function ComparePage() {
         </div>
       ) : app.compare ? (
         <>
-          <div className="compare-bar">
-            <span>
-              {app.compare.igpTotal} iGPSPORT rides · {app.compare.garminTotal} Garmin rides
-              compared · read{' '}
-              {new Date(app.compare.fetchedAt).toLocaleTimeString(undefined, {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </span>
-            <AsyncButton
-              busy={app.compareLoading}
-              busyLabel="Comparing…"
-              className="secondary slim"
-              disabled={app.compareLoading || app.busy}
-              onClick={app.loadCompare}
-            >
-              {app.compareLoading ? 'Comparing…' : '↻ Compare again'}
-            </AsyncButton>
-          </div>
-
           <section className="compare-section" aria-labelledby="fresh-title">
             <div className="section-head">
               <h2 id="fresh-title">Not yet seen in Garmin</h2>
-              <span>{app.compare.fresh.length} rides</span>
+              <span>
+                {app.compare.fresh.length} {app.compare.fresh.length === 1 ? 'ride' : 'rides'}
+              </span>
             </div>
             {!app.compare.fresh.length ? (
               <div className="empty">
                 <h3>All caught up</h3>
-                <p>
-                  None of the compared iGPSPORT rides stand alone. Check back after new rides
-                  import.
-                </p>
               </div>
             ) : (
               <div className="compare-grid">
@@ -146,10 +134,6 @@ export function ComparePage() {
             {!app.compare.pairs.length ? (
               <div className="empty">
                 <h3>No close matches</h3>
-                <p>
-                  Nothing in Garmin Connect lines up with the remaining rides on date, distance and
-                  time.
-                </p>
               </div>
             ) : (
               <div className="compare-grid">
@@ -159,19 +143,18 @@ export function ComparePage() {
                       <span className="match-side-label">iGPSPORT</span>
                       <strong>{pair.igp.title}</strong>
                       <span>
-                        {dateLabel(pair.igp)} · {metric(pair.igp.distanceMeters, 0.001, 2)} km ·{' '}
-                        {duration(pair.igp)}
+                        {dateLabel(pair.igp)}
+                        <br />
+                        {metric(pair.igp.distanceMeters, 0.001, 2)} km · {duration(pair.igp)}
                       </span>
                     </div>
-                    <span className="match-eq" aria-hidden="true">
-                      ≈
-                    </span>
                     <div className="match-side">
                       <span className="match-side-label">Garmin</span>
                       <strong>{pair.garmin.title}</strong>
                       <span>
-                        {dateLabel(pair.garmin)} · {metric(pair.garmin.distanceMeters, 0.001, 2)} km
-                        · {duration(pair.garmin)}
+                        {dateLabel(pair.garmin)}
+                        <br />
+                        {metric(pair.garmin.distanceMeters, 0.001, 2)} km · {duration(pair.garmin)}
                       </span>
                     </div>
                     <p className="match-note">
@@ -184,23 +167,25 @@ export function ComparePage() {
                       )}{' '}
                       km apart · {minuteGap(pair.igp, pair.garmin)}
                     </p>
-                    <a
-                      className="text-button"
-                      href={`https://connect.garmin.com/modern/activity/${pair.garmin.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open in Garmin ↗
-                    </a>
-                    <AsyncButton
-                      busy={tagging === pair.igp.id}
-                      busyLabel="Verifying on Garmin…"
-                      className="secondary slim"
-                      disabled={!!tagging || app.busy}
-                      onClick={() => confirmPair(pair.igp.id)}
-                    >
-                      Yes, same ride — tag as synced
-                    </AsyncButton>
+                    <div className="match-actions">
+                      <a
+                        className="text-button"
+                        href={`https://connect.garmin.com/modern/activity/${pair.garmin.id}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Open in Garmin ↗
+                      </a>
+                      <AsyncButton
+                        busy={tagging === pair.igp.id}
+                        busyLabel="Verifying…"
+                        className="secondary slim"
+                        disabled={!!tagging || app.busy}
+                        onClick={() => confirmPair(pair.igp.id)}
+                      >
+                        Verify match
+                      </AsyncButton>
+                    </div>
                     {tagError?.id === pair.igp.id && (
                       <p className="pair-error">{tagError.message}</p>
                     )}
@@ -208,11 +193,11 @@ export function ComparePage() {
                 ))}
               </div>
             )}
-            <p className="form-note">
-              Suggestions read date, distance and time only. A matched pair is not proof: open the
-              ride in Garmin Connect to be sure, or let “Yes, same ride” verify it against the
-              original FIT data before recording it locally.
-            </p>
+            {app.compare.pairs.length > 0 && (
+              <p className="form-note">
+                We mark matches as synced only after checking the original FIT data.
+              </p>
+            )}
           </section>
         </>
       ) : null}

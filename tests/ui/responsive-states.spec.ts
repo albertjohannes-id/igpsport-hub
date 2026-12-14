@@ -64,7 +64,7 @@ for (const width of [320, 390]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );
-      await expect(page.getByText('Connect Garmin Connect before sending rides')).toBeVisible();
+      await expect(page.getByText('Connect Garmin to send rides.')).toBeVisible();
       await page.getByRole('button', { name: 'Home', exact: true }).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
@@ -131,7 +131,7 @@ for (const width of [320, 390]) {
       if (await toggle.count()) await toggle.click();
       await page.getByRole('button', { name: 'Compare', exact: true }).click();
       await expect(page.getByRole('heading', { name: 'Compare your rides' })).toBeVisible();
-      await expect(page.getByText('2 iGPSPORT rides · 1 Garmin rides compared')).toBeVisible();
+      await expect(page.getByText('2 iGPSPORT · 1 Garmin')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
       );

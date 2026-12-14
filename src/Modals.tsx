@@ -1,3 +1,4 @@
+import { MAX_TRANSFER_BATCH } from './transfer';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { AsyncButton, Spinner } from './components';
@@ -48,6 +49,7 @@ function Modal({
 
 export function Modals() {
   const app = useApp();
+  const hasResends = app.confirm.some(resendable);
   const [fixZones, setFixZones] = useState(true);
 
   return (
@@ -143,6 +145,7 @@ export function Modals() {
         <Modal title={app.detail.title} onClose={app.closeDetail} busy={app.busy}>
           <p className="dialog-intro">
             {dateLabel(app.detail)} · {names[app.detail.provider]}
+            {app.detail.deviceName && ` · ${app.detail.deviceName}`}
           </p>
           {app.detailBusy && (
             <p className="loading-label" role="status">
@@ -203,12 +206,8 @@ export function Modals() {
               </div>
             )}
           </dl>
-          <p className="form-note">Unavailable measurements are shown as a dash.</p>
           {app.detail.provider === 'igpsport' ? (
             <>
-              <p className="detail-note">
-                The original FIT file is transferred. Your iGPSPORT activity stays in place.
-              </p>
               {['received', 'unconfirmed'].includes(app.detail.syncStatus) ? (
                 <AsyncButton
                   busy={app.busy}
@@ -250,105 +249,76 @@ export function Modals() {
               >
                 View in Garmin ↗
               </a>
-              <p className="form-note">Transfers from Garmin to iGPSPORT aren’t supported yet.</p>
             </>
           )}
         </Modal>
       )}
 
       {app.confirm.length > 0 && (
-        <Modal
-          title={`Send ${app.confirm.length === 1 ? 'this ride' : `${app.confirm.length} rides`} to Garmin?`}
-          onClose={() => app.setConfirm([])}
-          busy={app.busy}
-        >
-          <p className="dialog-intro">{app.confirm.map((a) => a.title).join(', ')}</p>
-          {(() => {
-            const resends = app.confirm.filter(resendable);
-            if (!resends.length) return null;
-            const titles = resends.map((a) => a.title).join(', ');
-            return (
-              <p className="dialog-warning" role="alert">
-                {resends.length === 1 ? (
-                  <>
-                    <strong>{titles}</strong> is already recorded as synced in this session.
-                    Re-sending creates a second copy in Garmin unless the old one was removed.
-                  </>
-                ) : (
-                  <>
-                    <strong>{resends.length}</strong> of these rides are already recorded as synced
-                    in this session. Re-sending creates second copies in Garmin unless the old ones
-                    were removed.
-                  </>
-                )}
-              </p>
-            );
-          })()}
-          <p>
-            We’ll check for existing activities, transfer each original FIT file, then verify the
-            result in Garmin.
-          </p>
-          <p className="form-note">
-            Rides are sent one at a time. Keep the page open until verification finishes.
-          </p>
+        <Modal title="Sync to Garmin" onClose={() => app.setConfirm([])} busy={app.busy}>
+          <ul className="sync-rides">
+            {app.confirm.map((ride) => (
+              <li key={ride.id}>
+                <strong>{ride.title}</strong>
+                <span>
+                  {dateLabel(ride)}
+                  {ride.distanceMeters != null && ` · ${metric(ride.distanceMeters, 0.001, 2)} km`}
+                  {resendable(ride) && ' · Previously synced'}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {hasResends && (
+            <p className="dialog-warning" role="alert">
+              Syncing again may create duplicates if the original rides are still in Garmin.
+            </p>
+          )}
           {app.status?.mode === 'local' && (
             <label className="check-row">
               <input
                 type="checkbox"
+                disabled={app.busy}
                 checked={fixZones}
                 onChange={(event) => setFixZones(event.target.checked)}
               />
               <span>
-                Shift HR-zone times for Garmin
-                <small>Restores the missing Zone 1 in the Time in Zones chart.</small>
+                Adjust heart rate zones
+                <small>Restores Zone 1 in Garmin’s Time in Zones chart.</small>
               </span>
             </label>
           )}
+          <p className="sync-note" role="status">
+            {app.busy && app.confirm.length > 1
+              ? app.progress
+              : 'Keep this page open until sync finishes.'}
+          </p>
           <div className="dialog-actions">
             <button className="secondary" disabled={app.busy} onClick={() => app.setConfirm([])}>
               Cancel
             </button>
             <AsyncButton
               busy={app.busy}
-              busyLabel="Transferring and verifying…"
+              busyLabel="Syncing…"
               className="primary"
               disabled={app.busy}
-              onClick={() => app.runTransfer(app.confirm, fixZones, app.confirm.some(resendable))}
+              onClick={() => app.runTransfer(app.confirm, fixZones, hasResends)}
             >
-              {app.busy ? 'Transferring and verifying…' : 'Confirm transfer'}
+              {hasResends ? 'Sync again' : 'Sync'}
             </AsyncButton>
           </div>
-          {app.busy && <p role="status">{app.progress}</p>}
         </Modal>
       )}
 
       {app.helpOpen && (
         <Modal title="How to use iGPSPORT Hub" onClose={app.closeHelp}>
-          <p className="dialog-intro">
-            Four steps. Nothing syncs automatically and nothing is deleted.
-          </p>
           <ol className="steps-modal">
-            <li>
-              <strong>Connect iGPSPORT:</strong> sign in with your iGPSPORT account. This stays
-              signed in.
-            </li>
-            <li>
-              <strong>Connect Garmin:</strong> sign in with your Garmin Connect account. Also just
-              once.
-            </li>
-            <li>
-              <strong>Pick your rides:</strong> open the iGPSPORT tab, browse, and tick the rides
-              you want (up to 10 at a time).
-            </li>
-            <li>
-              <strong>Send to Garmin:</strong> press “Send to Garmin”. Your rides appear in Garmin
-              Connect a moment later.
-            </li>
+            <li>Connect your iGPSPORT and Garmin accounts.</li>
+            <li>Select up to {MAX_TRANSFER_BATCH} rides in the iGPSPORT tab.</li>
+            <li>Choose “Send to Garmin”, review your selection and confirm with “Sync”.</li>
           </ol>
           <p className="form-note">
-            No new accounts needed: you only sign in with accounts you already have. Sessions are
-            remembered in this browser, so you won’t be asked again next time. The Compare tab can
-            also surface rides that may have moved outside the Hub.
+            The Hub checks for duplicates and verifies each upload. Your original rides stay in
+            iGPSPORT.
           </p>
           <div className="dialog-actions">
             <button className="primary" onClick={app.closeHelp}>
@@ -356,7 +326,6 @@ export function Modals() {
             </button>
           </div>
           <p className="howto-hint">
-            Curious what changed recently?
             <button
               className="text-button"
               onClick={() => {

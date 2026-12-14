@@ -345,7 +345,9 @@ export default function App() {
       for (let index = 0; index < activities.length; index++) {
         const activity = activities[index];
         setProgress(
-          `${check ? 'Checking Garmin' : 'Transferring and verifying'} · ${index + 1} of ${activities.length} · ${activity.title}`,
+          check
+            ? 'Checking Garmin…'
+            : `Ride ${index + 1} of ${activities.length} · Keep this page open.`,
         );
         const next = await api<Transfer>(`/igpsport/${check ? 'check' : 'transfer'}`, {
           id: activity.id,
@@ -354,12 +356,10 @@ export default function App() {
         });
         setResult(next);
         if (next.state === 'unconfirmed' || next.state === 'received') {
-          setNotice(
-            'Upload received, but not yet confirmed. Use Check status before sending again.',
-          );
           break;
         }
       }
+      setProgress('Refreshing activities…');
       setSelected([]);
       setConfirm([]);
       await refreshStatus();
@@ -544,7 +544,7 @@ export default function App() {
                 aria-label="View iGPSPORT Hub on GitHub (opens in a new tab)"
               >
                 <GitHubIcon />
-                GitHub
+                <span>GitHub</span>
               </a>
               <button
                 className="icon-button theme"
@@ -582,10 +582,10 @@ export default function App() {
                   </button>
                 </div>
               )}
-              {busy && (
+              {busy && !confirm.length && (
                 <div className="banner" role="status">
                   <Spinner />
-                  {progress || 'Updating connection…'} Keep this page open.
+                  {progress || 'Updating connection…'}
                 </div>
               )}
               {result && !busy && (
@@ -651,7 +651,15 @@ export default function App() {
                   <ProviderLogo provider={item} />
                 )}
               </span>
-              <span>{item === 'home' ? 'Home' : item === 'compare' ? 'Compare' : names[item]}</span>
+              <span>
+                {item === 'home'
+                  ? 'Home'
+                  : item === 'compare'
+                    ? 'Compare'
+                    : item === 'garmin'
+                      ? 'Garmin'
+                      : names[item]}
+              </span>
               {(item === 'igpsport' || item === 'garmin') && (
                 <span
                   aria-label={status?.sessions[item].state || 'checking'}

@@ -4,21 +4,6 @@ import { dateLabel, duration, durationLabel, metric, names, pending, syncLabel }
 
 import { MAX_TRANSFER_BATCH as MAX_BATCH } from '../transfer';
 
-function ConnectionState({ session }: { session?: { state: string } }) {
-  const labels: Record<string, string> = {
-    connected: 'Connected',
-    disconnected: 'Not connected',
-    error: 'Unable to check',
-    unavailable: 'Unavailable',
-  };
-  return (
-    <span className={`status ${session?.state || 'checking'}`}>
-      <span className="dot" aria-hidden="true" />
-      {session ? labels[session.state] : 'Checking connection'}
-    </span>
-  );
-}
-
 export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
   const app = useApp();
   const session = app.status?.sessions[tab];
@@ -30,34 +15,18 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
   return (
     <>
       <div className="page-head">
-        <div>
-          <p className="eyebrow">{tab === 'igpsport' ? 'Ride source' : 'Destination'}</p>
-          <h1>Your activities</h1>
-          <p className="subtitle">
-            {tab === 'igpsport'
-              ? 'Choose a ride to copy to your Garmin.'
-              : 'Browse the activities in your Garmin account.'}
-          </p>
-        </div>
-        <div className="connection-stack">
-          <p className="provider-heading">
-            <ProviderLogo provider={tab} />
-            {names[tab]}
-          </p>
-          <ConnectionState session={session} />
-        </div>
+        <h1 className="provider-heading">
+          <ProviderLogo provider={tab} />
+          {tab === 'igpsport' ? 'iGPSPORT' : 'Garmin'} activities
+        </h1>
       </div>
-
       {session?.state !== 'connected' ? (
         <div className="empty connect-empty">
-          <span className={`provider-mark ${tab}`} aria-hidden="true">
-            <ProviderLogo provider={tab} />
-          </span>
           <h2>{session?.state === 'error' ? 'Connection unavailable' : `Connect ${names[tab]}`}</h2>
           <p>{session?.message || 'Sign in with your existing account to see your activities.'}</p>
           <AsyncButton
             busy={app.loading}
-            busyLabel="Loading activities…"
+            busyLabel="Loading…"
             className="primary"
             disabled={!app.status?.capabilities.login || app.checking || app.loading}
             onClick={() =>
@@ -70,7 +39,6 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
                 ? 'Retry connection'
                 : 'Connect account'}
           </AsyncButton>
-          {tab === 'igpsport' && <small>No iGPSPORT Hub registration needed.</small>}
         </div>
       ) : (
         <>
@@ -83,12 +51,8 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
                   <strong>
                     {app.status.sessions.garmin.state === 'error'
                       ? 'Garmin connection needs a check.'
-                      : 'Garmin Connect isn’t connected yet.'}
+                      : 'Connect Garmin to send rides.'}
                   </strong>
-                  <p>
-                    Connect Garmin Connect before sending rides; that’s where your selection ends
-                    up.
-                  </p>
                 </div>
                 <button
                   className="primary"
@@ -130,7 +94,7 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
             </label>
             <AsyncButton
               busy={app.loading}
-              busyLabel="Loading activities…"
+              busyLabel="Loading…"
               className="secondary"
               disabled={app.loading || app.busy}
               onClick={app.refreshActivities}
@@ -144,16 +108,6 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
               {visible.length} {visible.length === 1 ? 'activity' : 'activities'}
               {app.query ? ' matching' : ' loaded'}
             </span>
-            {session?.checkedAt && (
-              <span>
-                Updated{' '}
-                {new Date(session.checkedAt * 1000).toLocaleTimeString(undefined, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: '2-digit',
-                })}
-              </span>
-            )}
             {tab === 'igpsport' && <span>Select up to {MAX_BATCH} rides</span>}
           </div>
 
@@ -179,10 +133,7 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
           ) : (
             <div className="activity-table">
               {visible.map((activity) => (
-                <div
-                  className={`activity-row ${tab === 'garmin' ? 'garmin-grid' : ''}`}
-                  key={activity.id}
-                >
+                <div className="activity-row" key={activity.id}>
                   {tab === 'igpsport' && (
                     <label className="checkbox">
                       <input
@@ -198,50 +149,21 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
                       />
                     </label>
                   )}
-                  <button className="ride-title" onClick={() => app.openDetail(activity)}>
-                    <strong>{activity.title}</strong>
-                    <span>
-                      {dateLabel(activity)}
-                      {activity.deviceName ? ` · ${activity.deviceName}` : ''}
-                      {activity.syncStatus !== 'unknown' && (
-                        <span className="compact-sync"> · {syncLabel(activity.syncStatus)}</span>
-                      )}
-                    </span>
-                  </button>
-                  <span className="row-metric">
-                    <b>{metric(activity.distanceMeters, 0.001, 2)}</b> km
-                  </span>
-                  <span className="row-time">
-                    <b>{duration(activity)}</b>
-                    <small>{durationLabel(activity)}</small>
-                  </span>
                   <button className="row-action" onClick={() => app.openDetail(activity)}>
-                    <span className="sr-label">
-                      {tab === 'igpsport' ? syncLabel(activity.syncStatus) : 'View details'}
+                    <span>
+                      <strong>{activity.title}</strong>
+                      <span className="ride-meta">
+                        {dateLabel(activity)} · {metric(activity.distanceMeters, 0.001, 2)} km ·{' '}
+                        <span title={durationLabel(activity)}>{duration(activity)}</span>
+                      </span>
+                      {tab === 'igpsport' && activity.syncStatus !== 'unknown' && (
+                        <span className="ride-status">{syncLabel(activity.syncStatus)}</span>
+                      )}
                     </span>
                     <span className="chevron" aria-hidden="true">
                       ›
                     </span>
                   </button>
-                  <div className="activity-extras">
-                    <span>
-                      Avg speed <strong>{metric(activity.averageSpeedMps, 3.6)} km/h</strong>
-                    </span>
-                    <span>
-                      Ascent <strong>{metric(activity.ascentMeters, 1, 0)} m</strong>
-                    </span>
-                    {activity.averageHeartRateBpm != null && (
-                      <span>
-                        Avg heart rate{' '}
-                        <strong>{metric(activity.averageHeartRateBpm, 1, 0)} bpm</strong>
-                      </span>
-                    )}
-                    {activity.caloriesKcal != null && (
-                      <span>
-                        Energy <strong>{metric(activity.caloriesKcal, 1, 0)} kcal</strong>
-                      </span>
-                    )}
-                  </div>
                 </div>
               ))}
             </div>
@@ -251,7 +173,7 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
             <div className="load-more">
               <AsyncButton
                 busy={app.loading}
-                busyLabel="Loading activities…"
+                busyLabel="Loading…"
                 className="secondary"
                 disabled={app.loading || app.busy}
                 onClick={app.loadOlder}

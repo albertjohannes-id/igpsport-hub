@@ -29,25 +29,21 @@ export function Home() {
   const app = useApp();
   const { status } = app;
   const missing = app.missing;
-  const connected = app.connectedCount;
 
   return (
     <>
       <div className="page-head">
-        <div>
-          <h1>My connections</h1>
-          <p className="subtitle">
-            {app.checking ? 'Checking sessions' : `${connected} of 2 connected`}
-          </p>
-        </div>
+        <h1>My connections</h1>
         <AsyncButton
           busy={app.checking}
-          busyLabel="Checking…"
-          className="secondary"
+          busyLabel=""
+          aria-label="↻ Connections"
+          title="Refresh connections"
+          className="icon-button refresh-icon"
           disabled={app.checking || app.busy}
           onClick={app.checkConnections}
         >
-          {app.checking ? 'Checking…' : '↻ Connections'}
+          ↻
         </AsyncButton>
       </div>
 
@@ -103,7 +99,6 @@ export function Home() {
       )}
 
       <p className="howto-hint">
-        First time here?
         <button className="text-button" onClick={app.openHelp}>
           See how it works
         </button>
@@ -112,20 +107,22 @@ export function Home() {
       <section className="history-section">
         <div className="section-head">
           <h2>Recent transfers</h2>
-          <span>iGPSPORT to Garmin</span>
         </div>
         {status?.history.length ? (
           <div className="history-list">
             {status.history.map((h, index) => (
               <article key={`${h.sourceId}-${index}`}>
-                <span className="history-symbol" aria-hidden="true">
-                  ↗
-                </span>
                 <div>
                   <strong>{h.title}</strong>
-                  <p>{new Date(h.at * 1000).toLocaleString()}</p>
+                  <p>
+                    {new Date(h.at * 1000).toLocaleString(undefined, {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}
+                    {h.activityId && ` · ${syncLabel(h.state)}`}
+                  </p>
                 </div>
-                <span className="sync-label">{syncLabel(h.state)}</span>
+
                 {h.activityId ? (
                   <a
                     href={`https://connect.garmin.com/modern/activity/${h.activityId}`}
@@ -137,7 +134,7 @@ export function Home() {
                 ) : (
                   <AsyncButton
                     busy={app.busy}
-                    busyLabel="Checking Garmin…"
+                    busyLabel="Checking…"
                     className="secondary"
                     disabled={app.busy}
                     onClick={() => app.checkStatusAgain(h.sourceId, h.title)}
@@ -149,26 +146,9 @@ export function Home() {
             ))}
           </div>
         ) : (
-          <div className="empty history-empty">
-            <span className="empty-symbol" aria-hidden="true">
-              ↗
-            </span>
-            <h3>No transfers yet.</h3>
-            <p>
-              Choose an iGPSPORT activity to make your first transfer.
-              <br />
-              Confirmed transfers will appear here.
-            </p>
-            <button className="text-button" onClick={() => app.navigate('igpsport')}>
-              Browse iGPSPORT activities →
-            </button>
-          </div>
+          <p className="history-empty">No transfers yet.</p>
         )}
       </section>
-
-      <footer>
-        <span>No automatic syncing. You're in control.</span>
-      </footer>
     </>
   );
 }
