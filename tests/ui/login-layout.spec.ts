@@ -31,7 +31,15 @@ for (const provider of ['igpsport', 'garmin'] as const) {
       }),
     );
     await page.goto('/');
-    await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeEnabled();
+    for (const card of await page.locator('.connection-card').all()) {
+      const heading = await card.getByRole('link').boundingBox();
+      const action = await card.getByRole('button').boundingBox();
+      expect(action!.x).toBeGreaterThanOrEqual(heading!.x + heading!.width);
+      expect(action!.y).toBeLessThan(heading!.y + heading!.height);
+    }
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp('#/' + provider + '$'));
     const input = page.getByLabel('Email or username');
     const account = provider === 'igpsport' ? 'igps@example.invalid' : 'garmin@example.invalid';
     await page.getByRole('button', { name: 'Recent accounts' }).click();
@@ -103,7 +111,7 @@ for (const provider of ['igpsport', 'garmin']) {
       });
     });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
     const form = page.locator('#' + provider + '-login');
     await expect(form.locator('[name=username]')).toHaveAttribute('autocomplete', 'username');
     await expect(form.locator('[name=password]')).toHaveAttribute(
@@ -122,6 +130,7 @@ for (const provider of ['igpsport', 'garmin']) {
     await form.getByRole('button', { name: 'Connect account' }).click();
     await expect(form).toHaveCount(0);
     await page.reload();
+    await page.getByRole('button', { name: 'iGPSPORT Hub home' }).click();
     await expect(page.locator('.connection-card.connected')).toHaveCount(2);
     expect(submissions).toBe(1);
     const stored = await page.evaluate(() =>

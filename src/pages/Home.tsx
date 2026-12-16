@@ -56,9 +56,11 @@ export function Home() {
             return (
               <article className={`connection-card ${state}`} key={provider}>
                 <div className="connection-name">
-                  <h3 className="provider-heading">
-                    <ProviderLogo provider={provider} />
-                    {names[provider]}
+                  <h3>
+                    <a className="provider-heading" href={`#/${provider}`}>
+                      <ProviderLogo provider={provider} />
+                      {names[provider]}
+                    </a>
                   </h3>
                   <p className="connection-meta">
                     <span>{roles[provider]}</span>
@@ -68,22 +70,13 @@ export function Home() {
                 <div className="connection-actions">
                   <AsyncButton
                     busy={app.checking}
-                    busyLabel="Checking…"
+                    busyLabel=""
                     className={state === 'connected' ? 'primary' : 'secondary'}
                     disabled={app.checking || app.busy || state === 'unavailable'}
                     onClick={() => app.homeAction(provider)}
                   >
-                    {state === 'connected'
-                      ? 'View activities'
-                      : state === 'error'
-                        ? 'Retry connection'
-                        : 'Connect account'}
+                    {state === 'connected' ? 'View' : state === 'error' ? 'Retry' : 'Connect'}
                   </AsyncButton>
-                  {state === 'connected' && (
-                    <button className="text-button" onClick={() => app.setDisconnect(provider)}>
-                      Disconnect
-                    </button>
-                  )}
                 </div>
               </article>
             );
@@ -137,7 +130,7 @@ export function Home() {
                 ) : (
                   <AsyncButton
                     busy={app.busy}
-                    busyLabel="Checking…"
+                    busyLabel=""
                     className="secondary"
                     disabled={app.busy}
                     onClick={() => app.checkStatusAgain(h.sourceId, h.title)}

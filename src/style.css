@@ -491,19 +491,30 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
-  padding: 12px 14px;
+  padding: 8px 10px;
 }
 .connection-name {
   flex: 1 1 150px;
   min-width: 0;
 }
+.connection-card h3 {
+  margin: 0;
+}
+@media (max-width: 360px) {
+  .connection-meta > span:first-child {
+    display: none;
+  }
+}
 .connection-card .provider-heading {
-  font-size: 1rem;
+  color: inherit;
+  text-decoration: none;
+  gap: 6px;
+  font-size: clamp(0.875rem, 4.2vw, 1rem);
+  width: fit-content;
 }
 .connection-meta {
   margin-bottom: 0;
@@ -519,16 +530,12 @@ main {
   font-size: 0.76rem;
 }
 .connection-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
+  flex: none;
 }
 .connection-actions > .primary,
 .connection-actions > .secondary {
-  flex-shrink: 0;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: 8px 10px;
 }
 .provider-heading {
   display: flex;

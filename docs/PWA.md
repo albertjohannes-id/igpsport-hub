@@ -8,7 +8,7 @@ Native web manifest, 192/512px PNG icons, 180px Apple touch icon, standalone dis
 
 For [device-specific steps](../README.md#install-the-hub), open **See how it works** on Home. Installation is optional. A local build requires the server to stay running. Public installations require HTTPS.
 
-- Home offers installation once at least one provider is connected. On Android and iOS, **Show steps** reveals instructions for the device. On desktop the banner appears only when the browser offers a native prompt.
+- Home offers installation even before you connect a provider. On Android and iOS, **Show steps** reveals instructions for the device. On desktop the banner appears only when the browser offers a native prompt.
 - The Hub waits for a click on **Install app** or **Install iGPSPORT Hub** before calling the browser’s install prompt. If that fails, Help provides manual steps. A shortcut may open a browser tab instead of a standalone window.
 - **Not now** and dismissing a native prompt hide the Home banner for 30 days. Help stays available. If browser storage is blocked, dismissal lasts for the current tab.
 - Standalone windows hide both install controls. A browser that reports successful installation also hides the controls in the current tab. A separate browser tab may not know that the app is installed, particularly on iOS.

@@ -13,7 +13,7 @@ The browser talks to a loopback Python API through the local production preview 
 Navigation uses hash routes (`#/home`, `#/igpsport`, `#/garmin`, `#/compare`); the route survives reload, back navigation and deep links. Deep-linking `#/compare` auto-runs a comparison once both accounts are connected.
 
 1. Home checks each saved session by requesting activities. Green means the latest API check succeeded, not a guaranteed future expiry date.
-2. Open iGPSPORT or Garmin Connect. Search loaded activities, load older pages, refresh, and open details. Metrics use km, km/h and labeled moving/timer/elapsed durations. Unknown values remain missing.
+2. On Home, tap a provider name or **View** to open its activities tab. **Connect** opens sign-in on that tab. Once connected, use **Disconnect** above **Refresh** to sign out. Search loaded activities, load older pages, refresh, and open details. Metrics use km, km/h and labeled moving/timer/elapsed durations. Unknown values remain missing.
 3. Select up to five iGPSPORT rides and choose **Send to Garmin**. Review the rides and tap **Sync**. Leave **Adjust HR zones for Garmin** unchecked to upload the original FIT file. Selecting it restores Zone 1 on supported files but drops Zone 5 time from the chart. The choice resets for each sync.
 4. The API checks for an existing matching Garmin activity, uploads the selected FIT copy if needed, and checks for a confirmed activity ID. An upload receipt alone is not treated as confirmation.
 5. Confirmed transfers show a Garmin activity link and update the current list. Uncertain results offer a status check; they cannot be uploaded again through this app while unresolved.

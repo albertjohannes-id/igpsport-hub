@@ -141,7 +141,7 @@ for (const width of [320, 390]) {
   });
 }
 
-test('iPhone Home guide waits for a connection and snoozes for 30 days without hiding Help', async ({
+test('iPhone Home guide appears before connecting and snoozes for 30 days without hiding Help', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -150,14 +150,13 @@ test('iPhone Home guide waits for a connection and snoozes for 30 days without h
   );
   await mock(page, { igp: 'disconnected', garmin: 'disconnected' });
   const banner = page.getByRole('complementary', { name: 'Install iGPSPORT Hub' });
-  await expect(banner).toHaveCount(0);
-  await mock(page, { igp: 'connected', garmin: 'disconnected' });
+  await expect(banner).toBeVisible();
   await banner.getByText('Show steps').click();
   await expect(banner.getByText('Share')).toBeVisible();
   await expect(banner.getByText('Open as Web App')).toBeVisible();
   await banner.getByText('Not now').click();
   await page.reload();
-  await expect(page.locator('.connection-card.connected')).toHaveCount(1);
+  await expect(page.locator('.connection-card.disconnected')).toHaveCount(2);
   await expect(banner).toHaveCount(0);
   await page.getByRole('button', { name: 'See how it works' }).click();
   await page.getByText('Add to Home Screen', { exact: true }).first().click();

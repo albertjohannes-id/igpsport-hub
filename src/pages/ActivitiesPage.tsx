@@ -19,6 +19,15 @@ export function ActivitiesPage({ tab }: { tab: 'igpsport' | 'garmin' }) {
           <ProviderLogo provider={tab} />
           {tab === 'igpsport' ? 'iGPSPORT' : 'Garmin'} activities
         </h1>
+        {session?.state === 'connected' && (
+          <button
+            className="text-button"
+            disabled={app.busy}
+            onClick={() => app.setDisconnect(tab)}
+          >
+            Disconnect
+          </button>
+        )}
       </div>
       {session?.state !== 'connected' ? (
         <div className="empty connect-empty">

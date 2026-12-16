@@ -1,14 +1,13 @@
 import { useApp } from './app-context';
 
 export function InstallApp({ home = false }: { home?: boolean }) {
-  const { installation, connectedCount } = useApp();
+  const { installation } = useApp();
   const { installed, hidden, prompt, busy, install, dismiss } = installation;
   const apple =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(navigator.userAgent);
-  if (installed || (home && (hidden || !connectedCount || (!apple && !android && !prompt))))
-    return null;
+  if (installed || (home && (hidden || (!apple && !android && !prompt)))) return null;
   const action = prompt ? (
     <button className={home ? 'text-button' : 'secondary full'} disabled={busy} onClick={install}>
       {home ? 'Install app' : 'Install iGPSPORT Hub'}

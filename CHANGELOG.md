@@ -2,6 +2,12 @@
 
 Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release.
 
+## 0.5.3 — 2026-12-16
+
+- Home now offers iOS and Android installation guidance before you connect an account. Choose Not now to hide it for 30 days.
+- Compact Home cards show Connect or View beside each provider. Tap the provider name to open its activities tab.
+- Disconnect now appears above Refresh on each connected provider’s activities tab.
+
 ## 0.5.2 — 2026-12-14
 
 - Moved the orange Hub icon to the top left beside the app name. Tap either to return Home.

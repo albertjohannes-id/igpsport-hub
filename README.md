@@ -26,7 +26,7 @@ A fresh checkout needs Node/npm, Python 3.12+, `npm ci`, a `.venv` with `pip ins
 
 ## Install the Hub
 
-Open the Hub on the device where you want to use it. After connecting an account, look on Home for **Install app** or **Show steps**. Installation is optional.
+Open the Hub on the device where you want to use it. Look on Home for **Install app** or **Show steps**. Installation is optional.
 
 - **Android** — Tap **Install app** and confirm. If the button is missing, open Chrome’s **⋮** menu and choose **Add to Home screen**, then **Install** or **Create shortcut**.
 - **iPhone or iPad** — In Safari, tap **Share → Add to Home Screen**. Enable **Open as Web App** if shown, then tap **Add**.

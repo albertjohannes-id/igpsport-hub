@@ -136,7 +136,7 @@ test("what's new dialog lists the changelog from the header version and the help
 
 test('wrong login allows retry and clears password; dialog supports Escape', async ({ page }) => {
   await fixture(page, false);
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByLabel('Email or username').fill('test@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('test-only');
   await page.getByRole('dialog').getByRole('button', { name: 'Connect account' }).click();
@@ -162,7 +162,7 @@ test('Enter submits once with shared pending spinner and disabled submit', async
     await pending;
     await route.fulfill({ status: 401, json: { error: 'Incorrect password. Please try again.' } });
   });
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByLabel('Email or username').fill('test@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('fixture');
   await page.getByLabel('Password', { exact: true }).press('Enter');
@@ -323,7 +323,7 @@ test('compare pair can be tagged as already synced after verification', async ({
 
 test('navigation, refresh, clear selection, Garmin details and disconnect', async ({ page }) => {
   await fixture(page);
-  await page.getByRole('button', { name: 'View activities' }).first().click();
+  await page.getByRole('button', { name: 'View', exact: true }).first().click();
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   await expect(page.getByRole('checkbox')).not.toBeChecked();
@@ -345,6 +345,8 @@ test('navigation, refresh, clear selection, Garmin details and disconnect', asyn
   await page.getByRole('button', { name: 'iGPSPORT Hub home' }).click();
   await page.getByRole('button', { name: '↻ Connections', exact: true }).click();
   await expect(page.getByRole('button', { name: '↻ Connections', exact: true })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Disconnect', exact: true })).toHaveCount(0);
+  await page.getByRole('link', { name: 'iGPSPORT', exact: true }).click();
   await page.getByRole('button', { name: 'Disconnect', exact: true }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Disconnect', exact: true }).click();
   await expect(
@@ -516,7 +518,7 @@ test('login reports a blocked cookie instead of accepting an older saved session
       },
     }),
   );
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByLabel('Email or username').fill('test@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('fixture');
   await page
@@ -590,7 +592,7 @@ test('recent accounts filter, expire, stay separate and can be forgotten', async
     );
   });
   await fixture(page, false);
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByRole('button', { name: 'Recent accounts' }).click();
   await expect(
     page.getByRole('button', { name: 'recent@example.invalid', exact: true }),
@@ -618,7 +620,7 @@ test('recent accounts filter, expire, stay separate and can be forgotten', async
 
 test('recent account is saved only after success and opt-out forgets it', async ({ page }) => {
   await fixture(page, false);
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByLabel('Email or username').fill('test@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByLabel('Password', { exact: true }).press('Enter');
@@ -637,7 +639,7 @@ test('recent account is saved only after success and opt-out forgets it', async 
   await page.route('**/api/igpsport/login', (route) =>
     route.fulfill({ json: { connected: true } }),
   );
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByRole('button', { name: 'Recent accounts' }).click();
   await page.getByRole('button', { name: 'test@example.invalid', exact: true }).click();
   await page.getByLabel('Remember username on this device').uncheck();
@@ -667,7 +669,7 @@ test('Garmin recent accounts wait for MFA success', async ({ page }) => {
     }),
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Connect account', exact: true }).click();
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
   await page.getByLabel('Email or username').fill('garmin@example.invalid');
   await page.getByLabel('Password', { exact: true }).fill('secret');
   await page.getByLabel('Password', { exact: true }).press('Enter');

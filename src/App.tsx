@@ -434,9 +434,9 @@ export default function App() {
     openLogin,
     homeAction: (provider) => {
       const session = status?.sessions[provider];
-      if (session?.state === 'connected') navigate(provider);
-      else if (session?.state === 'error') void refreshStatus();
-      else openLogin(provider);
+      navigate(provider);
+      if (session?.state === 'error') void refreshStatus();
+      else if (session?.state === 'disconnected') openLogin(provider);
     },
     setDisconnect,
     disconnect,
