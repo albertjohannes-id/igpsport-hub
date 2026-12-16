@@ -2,6 +2,11 @@
 
 Dates are UTC. Each entry matches a git tag (`v0.4.3` etc.) and a GitHub release.
 
+## 0.5.4 — 2026-12-16
+
+- Reload Home in Chrome on Android to retry installation if the first attempt only created a shortcut. Accepting the install prompt no longer hides the banner for 30 days.
+- Android installation steps now explain the difference between Install and Create shortcut.
+
 ## 0.5.3 — 2026-12-16
 
 - Home now offers iOS and Android installation guidance before you connect an account. Choose Not now to hide it for 30 days.

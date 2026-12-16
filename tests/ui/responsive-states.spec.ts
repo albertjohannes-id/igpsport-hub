@@ -190,6 +190,30 @@ test('Android offers manual steps until a native install prompt is available', a
   await expect(banner).toHaveCount(0);
 });
 
+test('Android can retry after an accepted install, including a legacy snooze', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'Android' });
+    localStorage.setItem('apex-install-hidden-until', String(Date.now() + 86400000));
+  });
+  await mock(page, { igp: 'disconnected', garmin: 'disconnected' });
+  const banner = page.locator('.install-banner');
+  await expect(banner).toBeVisible();
+  await page.evaluate(() => {
+    const event = new Event('beforeinstallprompt', { cancelable: true });
+    Object.assign(event, { prompt: async () => ({ outcome: 'accepted' }) });
+    window.dispatchEvent(event);
+  });
+  await banner.getByText('Install app').click();
+  await expect(banner).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await page.reload();
+  await expect(banner).toBeVisible();
+  await banner.getByText('Not now').click();
+  await page.reload();
+  await expect(page.locator('.connection-card')).toHaveCount(2);
+  await expect(banner).toHaveCount(0);
+});
+
 test('standalone windows hide installation suggestions', async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperties(navigator, {

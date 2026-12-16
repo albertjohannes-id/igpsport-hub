@@ -2,16 +2,16 @@
 
 The web app has no iGPSPORT Hub account and no D1 dependency. This implementation runs through the local Python adapter; the Cloudflare Worker is still an interface preview with provider operations disabled.
 
-| Data                   | Location                                                            | Retention                                                                      |
-| ---------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Provider sessions      | Separate `apex-garmin` / `apex-igpsport` encrypted HttpOnly cookies | 30 days from issuance/refresh, or earlier provider expiry/revocation           |
-| Recent transfers       | `localStorage`, key `apex-transfer-history-v1`                      | Up to 200 records across account pairs, at most 1 MB of serialized text        |
-| Matching evidence      | Encrypted receipt inside each local history record                  | Receipt valid for 30 days; visible history remains until removed/evicted       |
-| In-progress Garmin MFA | Process memory, addressed by an unguessable HttpOnly cookie         | 5 minutes; lost on API restart                                                 |
-| Encryption key         | `.local-auth/browser-cookie.key`, owner-only                        | Until deliberately replaced; replacement invalidates existing cookies/receipts |
-| Recent usernames       | `localStorage`, key `apex-recent-accounts`                          | Up to five per provider for 90 days after successful login, or until forgotten |
-| Install suggestion     | `localStorage`, key `apex-install-hidden-until`                     | Timestamp suppresses the Home banner for 30 days                               |
-| Theme                  | `localStorage`, key `apex-theme`                                    | Until browser data is cleared                                                  |
+| Data                   | Location                                                                                                 | Retention                                                                      |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Provider sessions      | Separate `apex-garmin` / `apex-igpsport` encrypted HttpOnly cookies                                      | 30 days from issuance/refresh, or earlier provider expiry/revocation           |
+| Recent transfers       | `localStorage`, key `apex-transfer-history-v1`                                                           | Up to 200 records across account pairs, at most 1 MB of serialized text        |
+| Matching evidence      | Encrypted receipt inside each local history record                                                       | Receipt valid for 30 days; visible history remains until removed/evicted       |
+| In-progress Garmin MFA | Process memory, addressed by an unguessable HttpOnly cookie                                              | 5 minutes; lost on API restart                                                 |
+| Encryption key         | `.local-auth/browser-cookie.key`, owner-only                                                             | Until deliberately replaced; replacement invalidates existing cookies/receipts |
+| Recent usernames       | `localStorage`, key `apex-recent-accounts`                                                               | Up to five per provider for 90 days after successful login, or until forgotten |
+| Install suggestion     | `localStorage`, `apex-android-install-dismissed-until` on Android, `apex-install-hidden-until` elsewhere | Timestamp suppresses the Home banner for 30 days                               |
+| Theme                  | `localStorage`, key `apex-theme`                                                                         | Until browser data is cleared                                                  |
 
 Passwords and verification codes are transient login inputs. **Remember username** controls only the identifier list. The browser’s password manager handles saved credentials independently. Both provider forms share the Hub origin, so check the selected login before submitting. Provider tokens are decrypted only while processing requests and are never returned in JSON or placed in JavaScript storage. The server necessarily sees tokens to call providers; client persistence does not mean direct browser-to-provider API calls. AES-256-GCM encrypts and authenticates each cookie, with independent random nonces and provider-specific associated data. History receipts bind to the connected account pair and cannot authorize another pair's requests.
 

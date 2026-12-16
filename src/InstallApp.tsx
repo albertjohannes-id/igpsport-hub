@@ -2,11 +2,10 @@ import { useApp } from './app-context';
 
 export function InstallApp({ home = false }: { home?: boolean }) {
   const { installation } = useApp();
-  const { installed, hidden, prompt, busy, install, dismiss } = installation;
+  const { android, installed, hidden, prompt, busy, install, dismiss } = installation;
   const apple =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/i.test(navigator.userAgent);
   if (installed || (home && (hidden || (!apple && !android && !prompt)))) return null;
   const action = prompt ? (
     <button className={home ? 'text-button' : 'secondary full'} disabled={busy} onClick={install}>
@@ -36,7 +35,8 @@ export function InstallApp({ home = false }: { home?: boolean }) {
             Tap the <strong>⋮</strong> menu, then <strong>Add to Home screen</strong>.
           </li>
           <li>
-            Choose <strong>Install</strong> if available, or <strong>Create shortcut</strong>.
+            Choose <strong>Install</strong>. If you only see <strong>Create shortcut</strong>, try
+            again later. A shortcut only adds a link.
           </li>
         </ol>
       ) : (

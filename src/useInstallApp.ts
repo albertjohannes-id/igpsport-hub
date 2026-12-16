@@ -5,7 +5,9 @@ interface InstallEvent extends Event {
   userChoice?: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const key = 'apex-install-hidden-until';
+// Older Android timestamps mixed explicit dismissals with attempted installs.
+const android = /Android/i.test(navigator.userAgent);
+const key = android ? 'apex-android-install-dismissed-until' : 'apex-install-hidden-until';
 const month = 30 * 24 * 60 * 60 * 1000;
 
 function hiddenUntil() {
@@ -29,11 +31,14 @@ export function useInstallApp() {
     function offer(event: Event) {
       if (typeof (event as InstallEvent).prompt !== 'function') return;
       event.preventDefault();
+      if (android && !window.matchMedia('(display-mode: standalone)').matches) setInstalled(false);
       setPrompt(event as InstallEvent);
     }
     function complete() {
       setInstalled(true);
       setPrompt(undefined);
+      // Android can fire appinstalled before the WebAPK is created.
+      if (android) return;
       try {
         localStorage.setItem(key, String(Date.now() + month));
       } catch {
@@ -61,7 +66,8 @@ export function useInstallApp() {
     setBusy(true);
     try {
       const choice = (await prompt.prompt()) ?? (await prompt.userChoice);
-      if (choice) dismiss();
+      if (android && choice?.outcome === 'accepted') setInstalled(true);
+      else if (choice) dismiss();
     } catch {
       /* Show manual instructions if the browser rejects the request. */
     } finally {
@@ -69,5 +75,5 @@ export function useInstallApp() {
       setPrompt((current) => (current === prompt ? undefined : current));
     }
   }
-  return { installed, hidden: until > Date.now(), prompt, busy, install, dismiss };
+  return { android, installed, hidden: until > Date.now(), prompt, busy, install, dismiss };
 }

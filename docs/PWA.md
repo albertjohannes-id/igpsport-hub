@@ -11,6 +11,7 @@ For [device-specific steps](../README.md#install-the-hub), open **See how it wor
 - Home offers installation even before you connect a provider. On Android and iOS, **Show steps** reveals instructions for the device. On desktop the banner appears only when the browser offers a native prompt.
 - The Hub waits for a click on **Install app** or **Install iGPSPORT Hub** before calling the browser’s install prompt. If that fails, Help provides manual steps. A shortcut may open a browser tab instead of a standalone window.
 - **Not now** and dismissing a native prompt hide the Home banner for 30 days. Help stays available. If browser storage is blocked, dismissal lasts for the current tab.
+- On Android, Chrome can report acceptance and fire `appinstalled` before the WebAPK is ready. These signals hide the offer for the current page only. Reload in Chrome to retry if the Hub is missing from Settings → Apps. A new native install offer also enables retries. The site cannot detect removal of a launcher shortcut.
 - Standalone windows hide both install controls. A browser that reports successful installation also hides the controls in the current tab. A separate browser tab may not know that the app is installed, particularly on iOS.
 - Automated tests simulate mobile browser identities and install events. To verify on a physical device, install from a hosted HTTPS build, launch from the new icon, and confirm the suggestion is absent in standalone mode.
 
